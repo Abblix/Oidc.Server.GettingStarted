@@ -20,7 +20,8 @@ Three apps, one machine:
 
 ## What you need
 
-- The .NET 11 SDK, with its development certificate trusted on this computer:
+- Docker with Compose, for the assistant's page and the run without a browser. Without it, see [Run it with the .NET SDK](#run-it-with-the-net-sdk).
+- For the agents, and for a browser without a certificate warning, the .NET 11 SDK with its development certificate trusted on this computer:
 
   ```shell
   dotnet dev-certs https --trust
@@ -28,7 +29,6 @@ Three apps, one machine:
 
   On Linux, also add `$HOME/.aspnet/dev-certs/trust` to `SSL_CERT_DIR`, as that command explains.
 
-- Docker with Compose, to run the apps in containers. Without it, see [Run it with the .NET SDK](#run-it-with-the-net-sdk).
 - For the agents, Node.js 22.15 or later with npm.
 - For [Connect Codex](#connect-codex): Codex CLI 0.172 or later, signed in to your OpenAI account:
 
@@ -46,19 +46,16 @@ Three apps, one machine:
 
 ## Run it in Docker
 
-You need ports 5007, 5008 and 5010 free. From `McpServerSample`, export the development certificate once, so the containers serve it:
+You need ports 5007, 5008 and 5010 free. From `McpServerSample`:
 
 ```shell
-mkdir certificate
-dotnet dev-certs https --export-path certificate/localhost.crt --format PEM --no-password
 docker compose up --build
 ```
-
-On Linux and macOS, run `chmod a+r certificate/*` after the export and before `docker compose up`, so the containers can read the files. Create `certificate` before the first `docker compose up`: on Linux, Docker creates a missing folder owned by root, and the export can no longer write into it.
 
 When the log shows `Open http://127.0.0.1:5010/ in a browser`:
 
 - Open `http://127.0.0.1:5010/` and choose Sign in.
+- The browser warns about the provider's certificate at `https://localhost:5007`: the apps serve one the image made, which this computer does not trust. In Chrome, choose Advanced, then Proceed to localhost. [Use the development certificate](#use-the-development-certificate) to avoid the warning.
 - Sign in as `john.doe@example.com` with the password `Jd!2024$3cur3`.
 - The consent page shows who asks (Example Assistant, published at localhost:5009), where the code goes and what it gets access to: Task tracker (McpServerApp). Choose Allow.
 - Back on the assistant's page, Access shows what the tracker sees of the token: subject `1234567890`, the `client_id` and scope `offline_access tasks.read`. Choose List my tasks.
@@ -75,9 +72,20 @@ The same scenario without a browser, exiting 0 when it passes:
 docker compose --profile headless up --build --exit-code-from mcp-client-app-headless
 ```
 
+## Use the development certificate
+
+The browser, Codex and Claude Code trust the apps when they serve this computer's development certificate. With the apps stopped, export it from `McpServerSample` and start them again:
+
+```shell
+dotnet dev-certs https --export-path certificate/localhost.crt --format PEM --no-password
+docker compose up
+```
+
+On Linux and macOS, run `chmod a+r certificate/*` after the export, so the containers can read the files. The log then shows `Serving the host's development certificate from certificate/`.
+
 ## Connect Codex
 
-With the apps running, add the tracker to `~/.codex/config.toml`:
+With the apps serving the development certificate, add the tracker to `~/.codex/config.toml`:
 
 ```toml
 [mcp_servers.tracker]
@@ -111,7 +119,7 @@ Then:
 
 ## Connect Claude Code
 
-With the apps running, add the tracker:
+With the apps serving the development certificate, add the tracker:
 
 ```shell
 claude mcp add --transport http tracker https://localhost:5008/mcp
