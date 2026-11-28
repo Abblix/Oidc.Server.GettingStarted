@@ -21,7 +21,7 @@ Three apps, one machine:
 ## What you need
 
 - Docker with Compose, for the assistant's page and the run without a browser. Without it, see [Run it with the .NET SDK](#run-it-with-the-net-sdk).
-- For the agents, and for a browser without a certificate warning, the .NET 11 SDK with its development certificate trusted on this computer:
+- For the agents, for a browser without a certificate warning and to run the apps without Docker, the .NET 11 SDK with its development certificate trusted on this computer:
 
   ```shell
   dotnet dev-certs https --trust
@@ -55,7 +55,7 @@ docker compose up --build
 When the log shows `Open http://127.0.0.1:5010/ in a browser`:
 
 - Open `http://127.0.0.1:5010/` and choose Sign in.
-- The browser warns about the provider's certificate at `https://localhost:5007`: the apps serve one the image made, which this computer does not trust. In Chrome, choose Advanced, then Proceed to localhost. [Use the development certificate](#use-the-development-certificate) to avoid the warning.
+- If the browser warns about the provider's certificate at `https://localhost:5007`, the apps serve the one the image made, which this computer does not trust. In Chrome, choose Advanced, then Proceed to localhost. [Use the development certificate](#use-the-development-certificate) to avoid the warning.
 - Sign in as `john.doe@example.com` with the password `Jd!2024$3cur3`.
 - The consent page shows who asks (Example Assistant, published at localhost:5009), where the code goes and what it gets access to: Task tracker (McpServerApp). Choose Allow.
 - Back on the assistant's page, Access shows what the tracker sees of the token: subject `1234567890`, the `client_id` and scope `offline_access tasks.read`. Choose List my tasks.
