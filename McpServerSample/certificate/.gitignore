@@ -1,0 +1,3 @@
+# The host's development certificate, exported here for the containers with its private key, stays out of git
+*
+!.gitignore

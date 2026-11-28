@@ -1,4 +1,5 @@
-# The three apps of the sample in containers; the host needs Docker and its exported development certificate.
+# The three apps of the sample in containers; the host needs Docker alone, and its exported development certificate
+# for a browser and agents that trust the apps.
 #   docker compose up                                                              the assistant's page on http://127.0.0.1:5010/, signing in through the host's browser
 #   docker compose --profile headless up --exit-code-from mcp-client-app-headless  the same without a browser, its result in the log
 # The default profile comes from .env next to this file; --profile replaces it.
@@ -9,7 +10,8 @@
 # loopback by ClientIdMetadataDocumentAddresses.AllowLoopback, as on a developer's machine.
 
 # One image for the three apps, built by the provider service alone. Each app serves and trusts the host's ASP.NET Core
-# development certificate, exported to certificate/ next to this file before the first run.
+# development certificate when it is exported to certificate/ next to this file, and the image's own one otherwise;
+# the image's entrypoint chooses and names its choice in the log.
 # Data Protection keeps its keys unencrypted, and in the container unless a volume holds them, and warns of both. That
 # is what a development run wants, so every service turns those warnings off; the provider keeps its keys in a volume.
 x-app: &app
@@ -26,18 +28,7 @@ services:
     <<: *app
     build: .
     working_dir: /app/ProviderApp
-    # Starts only once certificate/ holds the certificate, readable by the apps' user, and otherwise prints the command
-    # that exports it; the others wait for the provider, so the run stops there
-    command:
-      - bash
-      - -c
-      - >-
-        test -r /etc/mcp-sample/certificate/localhost.crt && test -r /etc/mcp-sample/certificate/localhost.key
-        || { echo 'No readable certificate/localhost.crt and localhost.key next to compose.yaml; from that folder run:
-        mkdir certificate (if missing), then
-        dotnet dev-certs https --export-path certificate/localhost.crt --format PEM --no-password
-        (on Linux and macOS add: chmod a+r certificate/*)'; exit 1; };
-        exec dotnet ProviderApp.dll
+    command: [ "dotnet", "ProviderApp.dll" ]
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       Logging__LogLevel__Microsoft.AspNetCore.DataProtection: Error
