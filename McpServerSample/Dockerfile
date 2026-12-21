@@ -1,7 +1,7 @@
 # One image holds the three apps and a certificate of its own for localhost. entrypoint.sh chooses the one they serve:
 # the host's development certificate when compose.yaml mounts it, this one otherwise.
 
-FROM mcr.microsoft.com/dotnet/sdk:11.0.100 AS certificates
+FROM mcr.microsoft.com/dotnet/sdk:11.0.101 AS certificates
 WORKDIR /certificates
 
 # The ASP.NET Core development certificate for localhost, the one dotnet dev-certs makes on a developer machine,
@@ -9,7 +9,7 @@ WORKDIR /certificates
 RUN dotnet dev-certs https --export-path /certificates/localhost.crt --format PEM --no-password \
  && chmod 0444 localhost.crt
 
-FROM mcr.microsoft.com/dotnet/sdk:11.0.100 AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0.101 AS build
 WORKDIR /src
 
 COPY ProviderApp/ProviderApp.csproj ProviderApp/
@@ -26,7 +26,7 @@ RUN dotnet publish ProviderApp/ProviderApp.csproj --no-restore -o /app/ProviderA
  && dotnet publish McpServerApp/McpServerApp.csproj --no-restore -o /app/McpServerApp \
  && dotnet publish McpClientApp/McpClientApp.csproj --no-restore -o /app/McpClientApp
 
-FROM mcr.microsoft.com/dotnet/aspnet:11.0.0
+FROM mcr.microsoft.com/dotnet/aspnet:11.0.1
 
 COPY --from=build /app /app
 COPY --from=certificates /certificates/localhost.crt /etc/mcp-sample/image-certificate/localhost.crt
