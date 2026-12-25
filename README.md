@@ -29,7 +29,7 @@
 
 ## 🚀 About this repository
 
-Runnable samples for Abblix OIDC Server 3.0: OpenID Connect providers (MVC, Minimal API, ASP.NET Core Identity, keys in an external custodian) and the clients and resources that use them (an MVC client, a Blazor app, a React SPA behind a BFF, an API, an MCP server, a Shared Signals receiver). To see one working end to end, start with [Run the loop with one command](#%EF%B8%8F-run-the-loop-with-one-command). Samples that have a guide of their own link to it below.
+Runnable samples for Abblix OIDC Server 3.x: OpenID Connect providers (MVC, Minimal API, ASP.NET Core Identity, keys in an external custodian) and the clients and resources that use them (an MVC client, a Blazor app, a React SPA behind a BFF, an API, an MCP server, a Shared Signals receiver). To see one working end to end, start with [Run the loop with one command](#%EF%B8%8F-run-the-loop-with-one-command). Samples that have a guide of their own link to it below.
 
 > [!TIP]
 > To learn the protocol, follow the [Getting Started Guide](https://www.abblix.com/en/docs/getting-started-guide) yourself and compare your result with `GettingStartedGuide`, which holds exactly the code the guide writes. The other samples are reference code you can copy into your own project.
@@ -117,7 +117,7 @@ bash GettingStartedGuide/guide.sh ../guide-run
 
 ## 🛡️ About Abblix OIDC Server
 
-Abblix OIDC Server is the .NET library every provider sample here is built on. Versions 1.x and 2.x are certified by the OpenID Foundation in every OpenID Provider profile and every logout profile; version 3.0 is being prepared for certification and runs the same conformance plans before every release. Beyond the OAuth 2.0 and OpenID Connect core it implements DPoP, PAR, JARM, RAR, CIBA, device authorization, token exchange and certificate-bound tokens. It registers through the standard .NET DI container and is hosted through MVC controllers or Minimal API endpoints, each mapped with one call. See the [library's repository](https://github.com/Abblix/Oidc.Server) and its [implemented standards](https://www.abblix.com/en/docs/implemented-standards).
+Abblix OIDC Server is the .NET library every provider sample here is built on. The OpenID Foundation has certified versions 1.x, 2.x and 3.x for all seven OpenID Provider profiles and all four logout profiles, and every 3.x release runs the same conformance plans. Beyond the OAuth 2.0 and OpenID Connect core it implements DPoP, PAR, JARM, RAR, CIBA, device authorization, token exchange and certificate-bound tokens. It registers through the standard .NET DI container and is hosted through MVC controllers or Minimal API endpoints, each mapped with one call. See the [library's repository](https://github.com/Abblix/Oidc.Server) and its [implemented standards](https://www.abblix.com/en/docs/implemented-standards).
 
 ## 🛠️ How to Build
 
