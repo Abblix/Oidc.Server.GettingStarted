@@ -2,7 +2,6 @@ using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using System.Text.Json.Nodes;
 using Abblix.Jwt;
 using Abblix.Oidc;
 using Abblix.Oidc.Server.AspNetCore;
@@ -152,13 +151,25 @@ builder.Services
     .AddCookie(options =>
     {
         options.ExpireTimeSpan = TimeSpan.FromHours(8);
+
+        // The snapshot lives in the ticket's properties, inside the encrypted cookie: the stamp is for this provider
+        // alone, while AuthSession.AdditionalClaims is the place for claims the issued tokens should carry.
+        options.Events.OnSigningIn = async context =>
+        {
+            var userManager = context.HttpContext.RequestServices
+                .GetRequiredService<UserManager<IdentityUser>>();
+            var subject = context.Principal?.FindFirstValue("sub");
+            if (subject is not null && await userManager.FindByIdAsync(subject) is { } user)
+                context.Properties.Items["security_stamp"] = await userManager.GetSecurityStampAsync(user);
+        };
+
         options.Events.OnValidatePrincipal = async context =>
         {
             var userManager = context.HttpContext.RequestServices
                 .GetRequiredService<UserManager<IdentityUser>>();
             var subject = context.Principal?.FindFirstValue("sub");
             var user = subject is null ? null : await userManager.FindByIdAsync(subject);
-            var snapshot = context.Principal?.FindFirstValue("security_stamp");
+            var snapshot = context.Properties.Items.TryGetValue("security_stamp", out var stamp) ? stamp : null;
 
             // Read before RejectPrincipal, which clears the principal.
             var sessionId = context.Principal?.FindFirstValue("sid");
@@ -399,7 +410,7 @@ static async Task<IResult> LoginAsync(
         });
 
     var redirectUrl = await SignInAndBuildResumeUrl(
-        authService, sessionIdGenerator, userManager, clock, endpointResolver, user!, request.RequestUri);
+        authService, sessionIdGenerator, clock, endpointResolver, user!, request.RequestUri);
     return Results.Ok(new AuthSuccessResponse { RedirectUrl = redirectUrl });
 }
 
@@ -443,7 +454,7 @@ static async Task<IResult> RegisterAsync(
     await userManager.AddClaimAsync(user, new Claim("name", request.Name));
 
     var redirectUrl = await SignInAndBuildResumeUrl(
-        authService, sessionIdGenerator, userManager, clock, endpointResolver, user, request.RequestUri);
+        authService, sessionIdGenerator, clock, endpointResolver, user, request.RequestUri);
     return Results.Ok(new AuthSuccessResponse { RedirectUrl = redirectUrl });
 }
 
@@ -492,7 +503,6 @@ static async Task EndSessionForItsClientsAsync(IServiceProvider services, string
 static async Task<string> SignInAndBuildResumeUrl(
     IAuthSessionService authService,
     ISessionIdGenerator sessionIdGenerator,
-    UserManager<IdentityUser> userManager,
     TimeProvider clock,
     IOidcEndpointResolver endpointResolver,
     IdentityUser user,
@@ -507,13 +517,6 @@ static async Task<string> SignInAndBuildResumeUrl(
         Email = user.Email,
         EmailVerified = user.EmailConfirmed,
         AuthenticationMethodReferences = ["pwd"],            // lands in the amr claim
-
-        // snapshot the security stamp: the cookie's OnValidatePrincipal compares it on every
-        // request, so a password change or UpdateSecurityStampAsync ends this session
-        AdditionalClaims = new JsonObject
-        {
-            ["security_stamp"] = await userManager.GetSecurityStampAsync(user),
-        },
     };
 
     await authService.SignInAsync(authSession);
